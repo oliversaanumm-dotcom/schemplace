@@ -1,0 +1,22 @@
+plugins {
+    id 'fabric-loom' version '1.18-SNAPSHOT'
+}
+
+version = '1.0.0'
+base { archivesName = 'schemplace-1.21.11' }
+
+repositories {
+    maven { url = 'https://masa.dy.fi/maven/sakura-ryoko' }
+}
+
+dependencies {
+    modImplementation 'fi.dy.masa.malilib:malilib-fabric-1.21.11:0.27.22'
+    minecraft 'com.mojang:minecraft:1.21.11'
+    mappings loom.officialMojangMappings()
+    modImplementation 'net.fabricmc:fabric-loader:0.19.5'
+    modImplementation 'net.fabricmc.fabric-api:fabric-api:0.141.7+1.21.11'
+    // Litematica-jar for 1.21.11 ligger i libs/
+    modImplementation fileTree(dir: 'libs', include: '*.jar')
+}
+
+tasks.withType(JavaCompile).configureEach { options.release = 21; options.encoding = 'UTF-8' }
