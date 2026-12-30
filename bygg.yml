@@ -1,0 +1,30 @@
+name: Bygg modden
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+      - name: Bygg Litematica
+        run: |
+          git clone --depth 1 -b LTS/1.21.11 https://github.com/sakura-ryoko/litematica /tmp/litematica
+          cd /tmp/litematica
+          sed -i 's/\r$//' gradlew
+          bash gradlew build
+          mkdir -p "$GITHUB_WORKSPACE/schemplace-github/libs"
+          find build/libs -name '*.jar' ! -name '*sources*' ! -name '*dev*' -exec cp {} "$GITHUB_WORKSPACE/schemplace-github/libs/" \;
+      - name: Bygg SchemPlace
+        working-directory: schemplace-github
+        run: |
+          sed -i 's/\r$//' gradlew
+          bash gradlew build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mods
+          path: |
+            schemplace-github/build/libs/*.jar
+            schemplace-github/libs/*.jar
